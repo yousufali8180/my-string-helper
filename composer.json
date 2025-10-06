@@ -1,0 +1,16 @@
+{
+    "name": "yousufali8180/my-string-helper",
+    "description": "A simple PHP string helper package",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "MyHelper\\": "src/"
+        }
+    },
+    "require": {},
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    },
+    "minimum-stability": "stable",
+    "license": "MIT"
+}
