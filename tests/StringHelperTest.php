@@ -1,5 +1,7 @@
 <?php
 
+namespace MyHelper\Tests;
+
 use PHPUnit\Framework\TestCase;
 use MyHelper\StringHelper;
 

@@ -9,7 +9,6 @@
  */
 namespace PHPUnit\Event;
 
-use PHPUnit\Event\Code\ClassMethod;
 use PHPUnit\Event\Code\ComparisonFailure;
 use PHPUnit\Event\Code\Throwable;
 use PHPUnit\Event\TestSuite\TestSuite;
@@ -17,22 +16,10 @@ use PHPUnit\Framework\Constraint;
 use PHPUnit\TextUI\Configuration\Configuration;
 
 /**
- * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
- *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
 interface Emitter
 {
-    /**
-     * @deprecated
-     */
-    public function exportObjects(): void;
-
-    /**
-     * @deprecated
-     */
-    public function exportsObjects(): bool;
-
     public function applicationStarted(): void;
 
     public function testRunnerStarted(): void;
@@ -49,10 +36,6 @@ interface Emitter
      */
     public function testRunnerBootstrappedExtension(string $className, array $parameters): void;
 
-    public function dataProviderMethodCalled(ClassMethod $testMethod, ClassMethod $dataProviderMethod): void;
-
-    public function dataProviderMethodFinished(ClassMethod $testMethod, ClassMethod ...$calledMethods): void;
-
     public function testSuiteLoaded(TestSuite $testSuite): void;
 
     public function testSuiteFiltered(TestSuite $testSuite): void;
@@ -63,62 +46,44 @@ interface Emitter
 
     public function testRunnerExecutionStarted(TestSuite $testSuite): void;
 
-    public function testRunnerDisabledGarbageCollection(): void;
-
-    public function testRunnerTriggeredGarbageCollection(): void;
-
-    public function testSuiteSkipped(TestSuite $testSuite, string $message): void;
-
     public function testSuiteStarted(TestSuite $testSuite): void;
 
     public function testPreparationStarted(Code\Test $test): void;
 
-    public function testPreparationFailed(Code\Test $test): void;
+    /**
+     * @psalm-param class-string $testClassName
+     */
+    public function testBeforeFirstTestMethodCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeFirstTestMethodCalled(string $testClassName, ClassMethod $calledMethod): void;
+    public function testBeforeFirstTestMethodErrored(string $testClassName, Code\ClassMethod $calledMethod, Throwable $throwable): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeFirstTestMethodErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
+    public function testBeforeFirstTestMethodFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeFirstTestMethodFinished(string $testClassName, ClassMethod ...$calledMethods): void;
+    public function testBeforeTestMethodCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeTestMethodCalled(string $testClassName, ClassMethod $calledMethod): void;
+    public function testBeforeTestMethodFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeTestMethodErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
+    public function testPreConditionCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function beforeTestMethodFinished(string $testClassName, ClassMethod ...$calledMethods): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function preConditionCalled(string $testClassName, ClassMethod $calledMethod): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function preConditionErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function preConditionFinished(string $testClassName, ClassMethod ...$calledMethods): void;
+    public function testPreConditionFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     public function testPrepared(Code\Test $test): void;
 
@@ -127,14 +92,8 @@ interface Emitter
      */
     public function testRegisteredComparator(string $className): void;
 
-    /**
-     * @deprecated
-     */
     public function testAssertionSucceeded(mixed $value, Constraint\Constraint $constraint, string $message): void;
 
-    /**
-     * @deprecated
-     */
     public function testAssertionFailed(mixed $value, Constraint\Constraint $constraint, string $message): void;
 
     /**
@@ -189,143 +148,69 @@ interface Emitter
 
     public function testPassed(Code\Test $test): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     */
     public function testConsideredRisky(Code\Test $test, string $message): void;
 
     public function testMarkedAsIncomplete(Code\Test $test, Throwable $throwable): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     */
     public function testSkipped(Code\Test $test, string $message): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     */
     public function testTriggeredPhpunitDeprecation(Code\Test $test, string $message): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredPhpDeprecation(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline, bool $ignoredByTest): void;
+    public function testTriggeredPhpDeprecation(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredDeprecation(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline, bool $ignoredByTest): void;
+    public function testTriggeredDeprecation(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredError(Code\Test $test, string $message, string $file, int $line, bool $suppressed): void;
+    public function testTriggeredError(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredNotice(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline): void;
+    public function testTriggeredNotice(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredPhpNotice(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline): void;
+    public function testTriggeredPhpNotice(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredWarning(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline): void;
+    public function testTriggeredWarning(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     * @psalm-param non-empty-string $file
-     * @psalm-param positive-int $line
-     */
-    public function testTriggeredPhpWarning(Code\Test $test, string $message, string $file, int $line, bool $suppressed, bool $ignoredByBaseline): void;
+    public function testTriggeredPhpWarning(Code\Test $test, string $message, string $file, int $line): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     */
     public function testTriggeredPhpunitError(Code\Test $test, string $message): void;
 
-    /**
-     * @psalm-param non-empty-string $message
-     */
     public function testTriggeredPhpunitWarning(Code\Test $test, string $message): void;
-
-    /**
-     * @psalm-param non-empty-string $output
-     */
-    public function testPrintedUnexpectedOutput(string $output): void;
 
     public function testFinished(Code\Test $test, int $numberOfAssertionsPerformed): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function postConditionCalled(string $testClassName, ClassMethod $calledMethod): void;
+    public function testPostConditionCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function postConditionErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
+    public function testPostConditionFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function postConditionFinished(string $testClassName, ClassMethod ...$calledMethods): void;
+    public function testAfterTestMethodCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function afterTestMethodCalled(string $testClassName, ClassMethod $calledMethod): void;
+    public function testAfterTestMethodFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function afterTestMethodErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
+    public function testAfterLastTestMethodCalled(string $testClassName, Code\ClassMethod $calledMethod): void;
 
     /**
      * @psalm-param class-string $testClassName
      */
-    public function afterTestMethodFinished(string $testClassName, ClassMethod ...$calledMethods): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function afterLastTestMethodCalled(string $testClassName, ClassMethod $calledMethod): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function afterLastTestMethodErrored(string $testClassName, ClassMethod $calledMethod, Throwable $throwable): void;
-
-    /**
-     * @psalm-param class-string $testClassName
-     */
-    public function afterLastTestMethodFinished(string $testClassName, ClassMethod ...$calledMethods): void;
+    public function testAfterLastTestMethodFinished(string $testClassName, Code\ClassMethod ...$calledMethods): void;
 
     public function testSuiteFinished(TestSuite $testSuite): void;
 
-    public function testRunnerTriggeredPhpunitDeprecation(string $message): void;
+    public function testRunnerTriggeredDeprecation(string $message): void;
 
-    public function testRunnerTriggeredPhpunitWarning(string $message): void;
-
-    public function testRunnerEnabledGarbageCollection(): void;
-
-    public function testRunnerExecutionAborted(): void;
+    public function testRunnerTriggeredWarning(string $message): void;
 
     public function testRunnerExecutionFinished(): void;
 
